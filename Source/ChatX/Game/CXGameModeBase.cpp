@@ -5,21 +5,28 @@
 #include "CXGameStateBase.h"
 #include "Player/CXPlayerController.h"
 #include "EngineUtils.h"
+#include "Player/CXPlayerState.h"
 
 void ACXGameModeBase::OnPostLogin(AController* NewPlayer)
 {
 	Super::OnPostLogin(NewPlayer);
 
-	ACXGameStateBase* CXGameStateBase = GetGameState<ACXGameStateBase>();
-	if (IsValid(CXGameStateBase) == true)
-	{
-		CXGameStateBase->MulticastRPCBroadcastLoginMessage(TEXT("XXXXXXX"));
-	}
-
 	ACXPlayerController* CXPlayerController = Cast<ACXPlayerController>(NewPlayer);
 	if (IsValid(CXPlayerController) == true)
 	{
 		AllPlayerControllers.Add(CXPlayerController);
+
+		ACXPlayerState* CXPS = CXPlayerController->GetPlayerState<ACXPlayerState>();
+		if (IsValid(CXPS) == true)
+		{
+			CXPS->PlayerNameString = TEXT("Player") + FString::FromInt(AllPlayerControllers.Num());
+		}
+
+		ACXGameStateBase* CXGameStateBase = GetGameState<ACXGameStateBase>();
+		if (IsValid(CXGameStateBase) == true)
+		{
+			CXGameStateBase->MulticastRPCBroadcastLoginMessage(CXPS->PlayerNameString);
+		}
 	}
 }
 
@@ -124,6 +131,9 @@ void ACXGameModeBase::PrintChatMessageString(ACXPlayerController* InChattingPlay
 	if (IsGuessNumberString(GuessNumberString) == true)
 	{
 		FString JudgeResultString = JudgeResult(SecretNumberString, GuessNumberString);
+
+		IncreaseGuessCount(InChattingPlayerController);
+
 		for (TActorIterator<ACXPlayerController> It(GetWorld()); It; ++It)
 		{
 			ACXPlayerController* CXPlayerController = *It;
@@ -144,5 +154,14 @@ void ACXGameModeBase::PrintChatMessageString(ACXPlayerController* InChattingPlay
 				CXPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
 			}
 		}
+	}
+}
+
+void ACXGameModeBase::IncreaseGuessCount(ACXPlayerController* InChattingPlayerController)
+{
+	ACXPlayerState* CXPS = InChattingPlayerController->GetPlayerState<ACXPlayerState>();
+	if (IsValid(CXPS) == true)
+	{
+		CXPS->CurrentGuessCount++;
 	}
 }
