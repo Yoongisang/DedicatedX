@@ -31,6 +31,10 @@ public:
 
 	void IncreaseGuessCount(ACXPlayerController* InChattingPlayerController);
 
+	void ResetGame();
+
+	void JudgeGame(ACXPlayerController* InChattingPlayerController, int InStrikeCount);
+
 protected:
 	FString SecretNumberString;
 
